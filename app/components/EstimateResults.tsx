@@ -1,0 +1,159 @@
+'use client';
+
+import { EstimateResponse } from '../page';
+
+interface EstimateResultsProps {
+  estimate: EstimateResponse | null;
+  loading: boolean;
+}
+
+export default function EstimateResults({ estimate, loading }: EstimateResultsProps) {
+  if (loading) {
+    return (
+      <div className="card">
+        <h2 className="text-2xl font-semibold text-secondary-900 mb-6">
+          Estimate Results
+        </h2>
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        </div>
+        <p className="text-center text-secondary-500">Calculating your estimate...</p>
+      </div>
+    );
+  }
+
+  if (!estimate) {
+    return (
+      <div className="card">
+        <h2 className="text-2xl font-semibold text-secondary-900 mb-6">
+          Estimate Results
+        </h2>
+        <div className="text-center py-12">
+          <div className="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-secondary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-secondary-700 mb-2">
+            No estimate yet
+          </h3>
+          <p className="text-secondary-500">
+            Fill out the form to get your rehab cost estimate
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const formatRoomType = (roomType: string) => {
+    return roomType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const formatFeature = (feature: string) => {
+    return feature.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const getConditionColor = (condition: string) => {
+    switch (condition) {
+      case 'good':
+        return 'text-green-600 bg-green-100';
+      case 'outdated':
+        return 'text-yellow-600 bg-yellow-100';
+      case 'damaged':
+        return 'text-red-600 bg-red-100';
+      default:
+        return 'text-secondary-600 bg-secondary-100';
+    }
+  };
+
+  return (
+    <div className="card">
+      <h2 className="text-2xl font-semibold text-secondary-900 mb-6">
+        Estimate Results
+      </h2>
+
+      {/* Total Summary */}
+      <div className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-lg p-6 mb-6">
+        <h3 className="text-lg font-semibold text-primary-900 mb-2">
+          Total Estimated Cost Range
+        </h3>
+        <div className="text-3xl font-bold text-primary-700 mb-2">
+          {formatCurrency(estimate.totals.low)} - {formatCurrency(estimate.totals.high)}
+        </div>
+        <p className="text-sm text-primary-600">
+          Based on Gary, Indiana local pricing data
+        </p>
+        {estimate.squareFootage && (
+          <p className="text-sm text-primary-600 mt-1">
+            Property size: {estimate.squareFootage.toLocaleString()} sq ft
+          </p>
+        )}
+      </div>
+
+      {/* Itemized Breakdown */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-secondary-900">
+          Itemized Breakdown
+        </h3>
+        
+        {estimate.items.length === 0 ? (
+          <div className="text-center py-8 text-secondary-500">
+            <p>No specific items identified. Try being more specific in your description.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {estimate.items.map((item, index) => (
+              <div key={index} className="border border-secondary-200 rounded-lg p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-secondary-900">
+                      {formatRoomType(item.roomType)} - {formatFeature(item.feature)}
+                    </h4>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionColor(item.condition)}`}>
+                        {item.condition}
+                      </span>
+                      {item.quantity > 1 && (
+                        <span className="text-sm text-secondary-500">
+                          Qty: {item.quantity} {item.unit}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-semibold text-secondary-900">
+                      {formatCurrency(item.low)} - {formatCurrency(item.high)}
+                    </div>
+                  </div>
+                </div>
+                {item.notes && (
+                  <p className="text-sm text-secondary-600 mt-2">
+                    {item.notes}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Footer Note */}
+      <div className="mt-6 p-4 bg-secondary-50 rounded-lg">
+        <p className="text-xs text-secondary-600">
+          <strong>Note:</strong> These estimates are based on local Gary, Indiana pricing data and should be used as a starting point. 
+          Actual costs may vary based on specific conditions, contractor rates, and market fluctuations. 
+          Always consult with licensed professionals for detailed quotes.
+        </p>
+      </div>
+    </div>
+  );
+}
