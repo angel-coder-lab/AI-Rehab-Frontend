@@ -17,10 +17,29 @@ export interface EstimateItem {
   low: number;
   high: number;
   notes: string;
+  confidence?: number;
+  originalNotes?: string;
+}
+
+export interface SpecialFlag {
+  type: string;
+  severity: string;
+  description: string;
+  room: string;
+  confidence: number;
+}
+
+export interface FollowUpQuestion {
+  question: string;
+  room: string;
+  importance: string;
+  reason: string;
 }
 
 export interface EstimateResponse {
   items: EstimateItem[];
+  specialFlags: SpecialFlag[];
+  followUpQuestions: FollowUpQuestion[];
   totals: {
     low: number;
     high: number;
