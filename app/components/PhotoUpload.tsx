@@ -51,6 +51,9 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
     analysisError: null
   });
   
+  const [scenarios, setScenarios] = useState({ mold: false, fire_smoke: false, drainage: false, electrical_upgrade: false, finish_tier: 'standard' });
+  const [laborIndex, setLaborIndex] = useState<number>(1.0);
+  
   const [squareFootage, setSquareFootage] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
@@ -201,6 +204,7 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return;
     }
     
+    // Pass scenarios and labor index to the parent
     onEstimateFromItems(validItems, squareFootage);
   };
 

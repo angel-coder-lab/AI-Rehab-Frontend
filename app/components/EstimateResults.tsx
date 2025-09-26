@@ -8,6 +8,36 @@ interface EstimateResultsProps {
 }
 
 export default function EstimateResults({ estimate, loading }: EstimateResultsProps) {
+  const handleExport = async (format: 'csv' | 'pdf') => {
+    if (!estimate) return;
+    
+    try {
+      const response = await fetch(`/api/export/${format}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: estimate.items,
+          totals: estimate.totals,
+          meta: { timestamp: estimate.timestamp }
+        })
+      });
+      
+      if (!response.ok) throw new Error('Export failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `estimate-${Date.now()}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Export error:', error);
+      alert(`Failed to export ${format.toUpperCase()}`);
+    }
+  };
   if (loading) {
     return (
       <div className="card">
@@ -107,14 +137,39 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
         Estimate Results
       </h2>
 
+      {/* Export Buttons */}
+      <div className="flex justify-end mb-4">
+        <div className="flex space-x-3">
+          <button
+            onClick={() => handleExport('csv')}
+            className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm shadow-sm"
+          >
+            📊 Export CSV
+          </button>
+          <button
+            onClick={() => handleExport('pdf')}
+            className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm shadow-sm"
+          >
+            📄 Export PDF
+          </button>
+        </div>
+      </div>
+
       {/* Total Summary */}
       <div className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-lg p-6 mb-6">
         <h3 className="text-lg font-semibold text-primary-900 mb-2">
-          Total Estimated Cost Range
+          Total Estimated Cost
         </h3>
         <div className="text-3xl font-bold text-primary-700 mb-2">
-          {formatCurrency(estimate.totals.low)} - {formatCurrency(estimate.totals.high)}
+          {('mostLikely' in (estimate as any).totals)
+            ? `${formatCurrency((estimate as any).totals.low)} • ${formatCurrency((estimate as any).totals.mostLikely)} • ${formatCurrency((estimate as any).totals.high)}`
+            : `${formatCurrency(estimate.totals.low)} - ${formatCurrency(estimate.totals.high)}`}
         </div>
+        {('mostLikely' in (estimate as any).totals) && (
+          <div className="text-sm text-primary-600 mb-2">
+            Low • Most Likely • High
+          </div>
+        )}
         <p className="text-sm text-primary-600">
           Based on Gary, Indiana local pricing data
         </p>
@@ -157,8 +212,15 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
                   </div>
                   <div className="text-right">
                     <div className="font-semibold text-secondary-900">
-                      {formatCurrency(item.low)} - {formatCurrency(item.high)}
+                      {('mostLikely' in (item as any))
+                        ? `${formatCurrency(item.low)} • ${formatCurrency((item as any).mostLikely)} • ${formatCurrency(item.high)}`
+                        : `${formatCurrency(item.low)} - ${formatCurrency(item.high)}`}
                     </div>
+                    {('mostLikely' in (item as any)) && (
+                      <div className="text-xs text-secondary-500 mt-1">
+                        Low • ML • High
+                      </div>
+                    )}
                   </div>
                 </div>
                 {item.notes && (

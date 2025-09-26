@@ -10,10 +10,13 @@ interface EstimateFormProps {
 export default function EstimateForm({ onSubmit, loading }: EstimateFormProps) {
   const [textInput, setTextInput] = useState('');
   const [squareFootage, setSquareFootage] = useState<number | null>(null);
+  const [scenarios, setScenarios] = useState({ mold: false, fire_smoke: false, drainage: false, electrical_upgrade: false, finish_tier: 'standard' });
+  const [laborIndex, setLaborIndex] = useState<number>(1.0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (textInput.trim()) {
+      // Pass-through to parent; advanced endpoint is called upstream
       onSubmit(textInput, squareFootage);
     }
   };
@@ -51,6 +54,38 @@ export default function EstimateForm({ onSubmit, loading }: EstimateFormProps) {
           <p className="text-xs text-secondary-500 mt-1">
             Be specific about rooms (kitchen, bathroom, living room, etc.) and conditions (outdated, damaged, good)
           </p>
+        </div>
+
+        {/* Scenarios & Labor */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-secondary-700 mb-2">Labor Index</label>
+            <input type="number" step="0.01" min="0.5" max="1.5" value={laborIndex}
+              onChange={(e)=>setLaborIndex(parseFloat(e.target.value)||1)} className="input-field" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-secondary-700 mb-2">Finish Tier</label>
+            <select className="input-field" value={scenarios.finish_tier}
+              onChange={(e)=>setScenarios(prev=>({...prev, finish_tier: e.target.value as 'basic'|'standard'|'premium'}))}>
+              <option value="basic">Basic</option>
+              <option value="standard">Standard</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {([
+            ['mold','Mold'],
+            ['fire_smoke','Fire/Smoke'],
+            ['drainage','Drainage'],
+            ['electrical_upgrade','Electrical Upgrade']
+          ] as const).map(([key,label])=> (
+            <label key={key} className="flex items-center space-x-2 text-sm">
+              <input type="checkbox" checked={(scenarios as any)[key]}
+                onChange={(e)=>setScenarios(prev=>({...prev, [key]: e.target.checked}))} />
+              <span>{label}</span>
+            </label>
+          ))}
         </div>
 
         <div>

@@ -42,8 +42,9 @@ export interface EstimateResponse {
   followUpQuestions: FollowUpQuestion[];
   totals: {
     low: number;
+    mostLikely?: number;
     high: number;
-    range: string;
+    range?: string;
   };
   squareFootage: number | null;
   timestamp: string;
@@ -57,7 +58,7 @@ export default function Home() {
   const handleEstimate = async (textInput: string, squareFootage: number | null) => {
     setLoading(true);
     try {
-      const response = await fetch(API_ENDPOINTS.ESTIMATE, {
+      const response = await fetch(API_ENDPOINTS.ESTIMATE_ADVANCED, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
