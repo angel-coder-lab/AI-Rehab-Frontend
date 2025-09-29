@@ -17,7 +17,7 @@ export default function Header() {
             </div>
           </div>
           <div className="text-sm text-secondary-500">
-            Professional Cost Estimation
+            AI-Powered Photo Analysis
           </div>
         </div>
       </div>

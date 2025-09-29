@@ -211,7 +211,7 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
   return (
     <div className="card">
       <h2 className="text-2xl font-semibold text-secondary-900 mb-6">
-        Photo Upload & Analysis
+        Property Photo Analysis
       </h2>
       
       {/* Photo Upload Area */}
@@ -220,18 +220,33 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
           ref={dropZoneRef}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          className="border-2 border-dashed border-secondary-300 rounded-lg p-8 text-center hover:border-primary-400 transition-colors cursor-pointer"
+          className="border-2 border-dashed border-primary-300 rounded-xl p-12 text-center hover:border-primary-500 hover:bg-primary-50 transition-all duration-200 cursor-pointer bg-gradient-to-br from-white to-primary-25"
           onClick={() => fileInputRef.current?.click()}
         >
-          <div className="space-y-4">
-            <div className="text-4xl text-secondary-400">📷</div>
+          <div className="space-y-6">
+            <div className="mx-auto w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
             <div>
-              <p className="text-lg font-medium text-secondary-700">
-                Drop photos here or click to browse
+              <h3 className="text-xl font-semibold text-secondary-900 mb-2">
+                Upload Property Photos
+              </h3>
+              <p className="text-secondary-600 mb-4">
+                Drag and drop your photos here, or click to browse
               </p>
-              <p className="text-sm text-secondary-500 mt-1">
-                Upload photos of rooms, features, and conditions (max 10MB each)
-              </p>
+              <div className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Choose Photos
+              </div>
+            </div>
+            <div className="text-xs text-secondary-500 space-y-1">
+              <p>Supported formats: JPEG, PNG, WebP, GIF</p>
+              <p>Maximum file size: 10MB per photo</p>
             </div>
             <input
               ref={fileInputRef}
@@ -247,134 +262,177 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
 
       {/* Photo Preview */}
       {state.photos.length > 0 && (
-        <div className="mb-6">
-          <h3 className="text-lg font-medium text-secondary-700 mb-3">
-            Uploaded Photos ({state.photos.length})
-          </h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {state.photos.map((photo, index) => (
-              <div key={index} className="relative group">
-                <img
-                  src={URL.createObjectURL(photo)}
-                  alt={`Upload ${index + 1}`}
-                  className="w-full h-24 object-cover rounded-lg border border-secondary-200"
-                />
-                <button
-                  onClick={() => removePhoto(index)}
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors"
-                >
-                  ×
-                </button>
-                <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1 rounded-b-lg">
-                  {photo.name}
-                </div>
-              </div>
-            ))}
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <h3 className="text-lg font-semibold text-secondary-900">
+              Uploaded Photos ({state.photos.length})
+            </h3>
+            <button
+              onClick={analyzePhotos}
+              disabled={state.isAnalyzing || loading}
+              className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all duration-200 font-medium shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              {state.isAnalyzing ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                  Analyze with AI
+                </>
+              )}
+            </button>
           </div>
           
-          <button
-            onClick={analyzePhotos}
-            disabled={state.isAnalyzing || loading}
-            className="mt-4 w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {state.isAnalyzing ? 'Analyzing Photos...' : 'Analyze Photos with AI'}
-          </button>
+          {/* Scrollable Photo Grid */}
+          <div className="max-h-96 overflow-y-auto border border-secondary-200 rounded-xl bg-white p-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {state.photos.map((photo, index) => (
+                <div key={index} className="relative group bg-white rounded-xl shadow-sm border border-secondary-200 overflow-hidden hover:shadow-md transition-shadow">
+                  <img
+                    src={URL.createObjectURL(photo)}
+                    alt={`Upload ${index + 1}`}
+                    className="w-full h-32 object-cover"
+                  />
+                  <button
+                    onClick={() => removePhoto(index)}
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm hover:bg-red-600 transition-colors shadow-lg"
+                  >
+                    ×
+                  </button>
+                  <div className="p-3">
+                    <p className="text-xs text-secondary-600 truncate" title={photo.name}>
+                      {photo.name}
+                    </p>
+                    <p className="text-xs text-secondary-400 mt-1">
+                      {(photo.size / 1024 / 1024).toFixed(1)} MB
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
       {/* Analysis Error */}
       {state.analysisError && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-700 text-sm">{state.analysisError}</p>
+        <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-400 rounded-lg">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <p className="text-sm text-red-700 font-medium">Analysis Error</p>
+              <p className="text-sm text-red-600 mt-1">{state.analysisError}</p>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Square Footage Input */}
       {state.parsedItems.length > 0 && (
-        <div className="mb-6">
-          <label htmlFor="squareFootage" className="block text-sm font-medium text-secondary-700 mb-2">
-            Square Footage (Optional)
+        <div className="mb-8 p-6 bg-secondary-50 rounded-xl border border-secondary-200">
+          <label htmlFor="squareFootage" className="block text-lg font-semibold text-secondary-900 mb-4">
+            Property Details
           </label>
-          <input
-            type="number"
-            id="squareFootage"
-            value={squareFootage || ''}
-            onChange={(e) => setSquareFootage(e.target.value ? parseInt(e.target.value) : null)}
-            placeholder="e.g., 1500"
-            className="input-field w-full max-w-xs"
-            min="1"
-          />
-          <p className="text-xs text-secondary-500 mt-1">
-            Helps calculate more accurate costs for flooring, painting, and other area-based work
-          </p>
+          <div className="flex flex-col lg:flex-row lg:items-center space-y-4 lg:space-y-0 lg:space-x-6">
+            <div className="flex-1">
+              <input
+                type="number"
+                id="squareFootage"
+                value={squareFootage || ''}
+                onChange={(e) => setSquareFootage(e.target.value ? parseInt(e.target.value) : null)}
+                placeholder="Enter square footage (optional)"
+                className="w-full px-6 py-4 text-lg border border-secondary-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
+                min="1"
+              />
+            </div>
+            <div className="text-base text-secondary-600 lg:text-right">
+              <p className="font-medium">Helps calculate accurate costs for</p>
+              <p>flooring, painting, and area-based work</p>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Parsed Items Table */}
       {state.parsedItems.length > 0 && (
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-secondary-700">
-              Parsed Items ({state.parsedItems.length})
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <h3 className="text-xl font-semibold text-secondary-900">
+              AI Analysis Results ({state.parsedItems.length} items found)
             </h3>
             <button
               onClick={addNewItem}
-              className="btn-secondary text-sm"
+              className="inline-flex items-center justify-center px-4 py-2 bg-secondary-100 text-secondary-700 rounded-lg hover:bg-secondary-200 transition-colors font-medium whitespace-nowrap"
             >
-              + Add Item
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add Item
             </button>
           </div>
           
-          <div className="overflow-x-auto">
-            <table className="w-full border border-secondary-200 rounded-lg">
-              <thead className="bg-secondary-50">
+          <div className="overflow-x-auto bg-white rounded-xl shadow-sm border border-secondary-200">
+            <table className="w-full">
+              <thead className="bg-gradient-to-r from-secondary-50 to-secondary-100">
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Room
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Feature
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Condition
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Notes
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Confidence
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-secondary-600 uppercase tracking-wider border-b border-secondary-200">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-secondary-200">
+              <tbody className="bg-white divide-y divide-secondary-100">
                 {state.parsedItems.map((item, index) => (
-                  <tr key={index}>
-                    <td className="px-3 py-2">
+                  <tr key={index} className="hover:bg-secondary-50 transition-colors">
+                    <td className="px-4 py-3">
                       <input
                         type="text"
                         value={item.room}
                         onChange={(e) => updateParsedItem(index, 'room', e.target.value)}
-                        className="w-full text-sm border border-secondary-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         placeholder="e.g., Kitchen"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <input
                         type="text"
                         value={item.feature}
                         onChange={(e) => updateParsedItem(index, 'feature', e.target.value)}
-                        className="w-full text-sm border border-secondary-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         placeholder="e.g., Cabinets"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <select
                         value={item.condition}
                         onChange={(e) => updateParsedItem(index, 'condition', e.target.value)}
-                        className="w-full text-sm border border-secondary-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       >
                         <option value="">Select condition</option>
                         <option value="outdated">Outdated</option>
@@ -382,16 +440,16 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
                         <option value="good">Good</option>
                       </select>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <input
                         type="text"
                         value={item.notes}
                         onChange={(e) => updateParsedItem(index, 'notes', e.target.value)}
-                        className="w-full text-sm border border-secondary-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         placeholder="Additional notes"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <div className="flex items-center space-x-2">
                         <input
                           type="number"
@@ -399,16 +457,19 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
                           max="100"
                           value={item.confidence}
                           onChange={(e) => updateParsedItem(index, 'confidence', parseInt(e.target.value) || 0)}
-                          className="w-16 text-sm border border-secondary-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                          className="w-20 text-sm border border-secondary-200 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         />
-                        <span className="text-xs text-secondary-500">%</span>
+                        <span className="text-xs text-secondary-500 font-medium">%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-3">
                       <button
                         onClick={() => removeParsedItem(index)}
-                        className="text-red-500 hover:text-red-700 text-sm"
+                        className="inline-flex items-center px-3 py-1 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
                       >
+                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                         Remove
                       </button>
                     </td>
@@ -419,13 +480,28 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
           </div>
           
           {/* Get Estimate Button */}
-          <div className="mt-6">
+          <div className="mt-8">
             <button
               onClick={handleGetEstimate}
               disabled={loading}
-              className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl hover:from-primary-700 hover:to-primary-800 transition-all duration-200 font-semibold text-lg shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Calculating...' : 'Get Estimate from Items'}
+              {loading ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Calculating Estimate...
+                </>
+              ) : (
+                <>
+                  <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  Generate Cost Estimate
+                </>
+              )}
             </button>
           </div>
         </div>
