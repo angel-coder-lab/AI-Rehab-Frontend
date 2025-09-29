@@ -11,4 +11,6 @@ export const API_ENDPOINTS = {
   MATERIALS: `${API_BASE_URL}/api/materials`,
   HEALTH: `${API_BASE_URL}/api/health`,
   COST_DATA: `${API_BASE_URL}/api/cost-data`,
+  PROJECTS: `${API_BASE_URL}/api/projects`,
+  PROJECT: (id: string) => `${API_BASE_URL}/api/projects/${id}`,
 } as const;

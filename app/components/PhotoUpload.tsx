@@ -5,7 +5,7 @@ import { API_ENDPOINTS } from '../config/api';
 
 interface PhotoUploadProps {
   onPhotosUploaded: (photos: File[]) => void;
-  onEstimateFromItems: (items: ParsedItem[], squareFootage: number | null) => void;
+  onEstimateFromItems: (items: ParsedItem[], squareFootage: number | null, propertyDetails: any) => void;
   loading: boolean;
 }
 
@@ -54,7 +54,14 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
   const [scenarios, setScenarios] = useState({ mold: false, fire_smoke: false, drainage: false, electrical_upgrade: false, finish_tier: 'standard' });
   const [laborIndex, setLaborIndex] = useState<number>(1.0);
   
-  const [squareFootage, setSquareFootage] = useState<number | null>(null);
+  // Property details
+  const [propertyDetails, setPropertyDetails] = useState({
+    address: '',
+    beds: '',
+    baths: '',
+    squareFootage: '',
+    notes: ''
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -204,8 +211,9 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return;
     }
     
-    // Pass scenarios and labor index to the parent
-    onEstimateFromItems(validItems, squareFootage);
+    // Pass scenarios, labor index, and property details to the parent
+    const squareFootageValue = propertyDetails.squareFootage ? parseInt(propertyDetails.squareFootage) : null;
+    onEstimateFromItems(validItems, squareFootageValue, propertyDetails);
   };
 
   return (
@@ -339,31 +347,83 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
         </div>
       )}
 
-      {/* Square Footage Input */}
-      {state.parsedItems.length > 0 && (
-        <div className="mb-8 p-6 bg-secondary-50 rounded-xl border border-secondary-200">
-          <label htmlFor="squareFootage" className="block text-lg font-semibold text-secondary-900 mb-4">
-            Property Details
-          </label>
-          <div className="flex flex-col lg:flex-row lg:items-center space-y-4 lg:space-y-0 lg:space-x-6">
-            <div className="flex-1">
-              <input
-                type="number"
-                id="squareFootage"
-                value={squareFootage || ''}
-                onChange={(e) => setSquareFootage(e.target.value ? parseInt(e.target.value) : null)}
-                placeholder="Enter square footage (optional)"
-                className="w-full px-6 py-4 text-lg border border-secondary-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
-                min="1"
-              />
-            </div>
-            <div className="text-base text-secondary-600 lg:text-right">
-              <p className="font-medium">Helps calculate accurate costs for</p>
-              <p>flooring, painting, and area-based work</p>
-            </div>
+      {/* Property Details Form */}
+      <div className="mb-8 p-6 bg-secondary-50 rounded-xl border border-secondary-200">
+        <label className="block text-lg font-semibold text-secondary-900 mb-4">
+          Property Details
+        </label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="address" className="block text-sm font-medium text-secondary-700 mb-2">
+              Address / Project Name
+            </label>
+            <input
+              type="text"
+              id="address"
+              value={propertyDetails.address}
+              onChange={(e) => setPropertyDetails(prev => ({ ...prev, address: e.target.value }))}
+              placeholder="e.g., 1629 Tennessee St"
+              className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
+            />
+          </div>
+          <div>
+            <label htmlFor="squareFootage" className="block text-sm font-medium text-secondary-700 mb-2">
+              Square Footage
+            </label>
+            <input
+              type="number"
+              id="squareFootage"
+              value={propertyDetails.squareFootage}
+              onChange={(e) => setPropertyDetails(prev => ({ ...prev, squareFootage: e.target.value }))}
+              placeholder="e.g., 1500"
+              className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
+              min="1"
+            />
+          </div>
+          <div>
+            <label htmlFor="beds" className="block text-sm font-medium text-secondary-700 mb-2">
+              Bedrooms
+            </label>
+            <input
+              type="number"
+              id="beds"
+              value={propertyDetails.beds}
+              onChange={(e) => setPropertyDetails(prev => ({ ...prev, beds: e.target.value }))}
+              placeholder="e.g., 3"
+              className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
+              min="0"
+            />
+          </div>
+          <div>
+            <label htmlFor="baths" className="block text-sm font-medium text-secondary-700 mb-2">
+              Bathrooms
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              id="baths"
+              value={propertyDetails.baths}
+              onChange={(e) => setPropertyDetails(prev => ({ ...prev, baths: e.target.value }))}
+              placeholder="e.g., 2.5"
+              className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white"
+              min="0"
+            />
           </div>
         </div>
-      )}
+        <div className="mt-4">
+          <label htmlFor="notes" className="block text-sm font-medium text-secondary-700 mb-2">
+            Additional Notes
+          </label>
+          <textarea
+            id="notes"
+            value={propertyDetails.notes}
+            onChange={(e) => setPropertyDetails(prev => ({ ...prev, notes: e.target.value }))}
+            placeholder="Condition notes, seller details, special requirements, etc."
+            rows={3}
+            className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white resize-none"
+          />
+        </div>
+      </div>
 
       {/* Parsed Items Table */}
       {state.parsedItems.length > 0 && (
