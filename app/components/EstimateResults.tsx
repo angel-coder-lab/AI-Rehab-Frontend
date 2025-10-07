@@ -203,11 +203,9 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionColor(item.condition)}`}>
                         {item.condition}
                       </span>
-                      {item.quantity > 1 && (
-                        <span className="text-sm text-secondary-500">
-                          Qty: {item.quantity} {item.unit}
-                        </span>
-                      )}
+                      <span className="text-sm font-medium text-secondary-600 bg-secondary-100 px-2 py-1 rounded">
+                        Qty: {item.quantity} {item.unit}
+                      </span>
                     </div>
                   </div>
                   <div className="text-right">
@@ -224,9 +222,19 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
                   </div>
                 </div>
                 {item.notes && (
-                  <p className="text-sm text-secondary-600 mt-2">
-                    {item.notes}
-                  </p>
+                  <div className="mt-3 p-3 bg-secondary-50 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <h5 className="text-sm font-medium text-secondary-800">AI Analysis Notes</h5>
+                      <span className="text-xs text-secondary-500 bg-secondary-200 px-2 py-1 rounded">
+                        {item.unit}
+                      </span>
+                    </div>
+                    <div className="max-h-32 overflow-y-auto">
+                      <p className="text-sm text-secondary-700 leading-relaxed">
+                        {item.notes}
+                      </p>
+                    </div>
+                  </div>
                 )}
               </div>
             ))}

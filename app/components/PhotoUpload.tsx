@@ -30,6 +30,7 @@ interface ParsedItem {
   condition: string;
   notes: string;
   confidence: number;
+  roomSqFt?: number;
 }
 
 interface PhotoUploadState {
@@ -190,7 +191,8 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
         feature: '',
         condition: '',
         notes: '',
-        confidence: 0
+        confidence: 0,
+        roomSqFt: undefined
       }]
     }));
   };
@@ -444,25 +446,28 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
           </div>
           
           <div className="overflow-x-auto bg-white rounded-xl shadow-sm border border-secondary-200">
-            <table className="w-full">
+            <table className="w-full min-w-[1200px]">
               <thead className="bg-gradient-to-r from-secondary-50 to-secondary-100">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-32">
                     Room
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-32">
                     Feature
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-28">
                     Condition
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-24">
+                    Room Sq Ft
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-64">
                     Notes
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-24">
                     Confidence
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-20">
                     Actions
                   </th>
                 </tr>
@@ -502,11 +507,21 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
                     </td>
                     <td className="px-4 py-3">
                       <input
-                        type="text"
+                        type="number"
+                        value={item.roomSqFt || ''}
+                        onChange={(e) => updateParsedItem(index, 'roomSqFt', parseInt(e.target.value) || 0)}
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                        placeholder="e.g., 200"
+                        min="1"
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <textarea
                         value={item.notes}
                         onChange={(e) => updateParsedItem(index, 'notes', e.target.value)}
-                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors resize-none"
                         placeholder="Additional notes"
+                        rows={2}
                       />
                     </td>
                     <td className="px-4 py-3">
