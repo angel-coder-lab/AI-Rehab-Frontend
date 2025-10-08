@@ -63,6 +63,17 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
     squareFootage: '',
     notes: ''
   });
+
+  // Big ticket house-level items
+  const [bigTicketItems, setBigTicketItems] = useState({
+    roofReplacement: false,
+    foundationIssues: false,
+    plumbingUpdate: false,
+    electricalUpdate: false,
+    hvacReplacement: false,
+    basementFinished: false,
+    hotWaterTank: false
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -213,9 +224,13 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return;
     }
     
-    // Pass scenarios, labor index, and property details to the parent
+    // Pass scenarios, labor index, property details, and big ticket items to the parent
     const squareFootageValue = propertyDetails.squareFootage ? parseInt(propertyDetails.squareFootage) : null;
-    onEstimateFromItems(validItems, squareFootageValue, propertyDetails);
+    const enhancedPropertyDetails = {
+      ...propertyDetails,
+      bigTicketItems
+    };
+    onEstimateFromItems(validItems, squareFootageValue, enhancedPropertyDetails);
   };
 
   return (
@@ -424,6 +439,133 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
             rows={3}
             className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white resize-none"
           />
+        </div>
+      </div>
+
+      {/* Big Ticket House-Level Items */}
+      <div className="mb-8 p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border border-red-200">
+        <label className="block text-lg font-semibold text-red-900 mb-4">
+          🏠 Critical House-Level Items (Big Ticket Items)
+        </label>
+        <p className="text-sm text-red-700 mb-6">
+          These items significantly impact your total rehab estimate. Please answer based on your property assessment.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Roof Replacement Needed</h4>
+                <p className="text-sm text-gray-600">Required if roof is old, damaged, or leaking</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.roofReplacement}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, roofReplacement: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Foundation / Basement Issues</h4>
+                <p className="text-sm text-gray-600">Cracks, water intrusion, or structural problems</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.foundationIssues}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, foundationIssues: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Plumbing Update Needed</h4>
+                <p className="text-sm text-gray-600">Major plumbing work needed throughout property</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.plumbingUpdate}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, plumbingUpdate: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Electrical Update Needed</h4>
+                <p className="text-sm text-gray-600">Outdated or unsafe wiring/panel</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.electricalUpdate}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, electricalUpdate: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">HVAC / Furnace / AC Replacement</h4>
+                <p className="text-sm text-gray-600">Heating/cooling systems need full replacement</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.hvacReplacement}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, hvacReplacement: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Basement Needs to Be Finished?</h4>
+                <p className="text-sm text-gray-600">Determines additional finishing costs</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.basementFinished}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, basementFinished: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-red-200">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900 mb-1">Hot Water Tank Replacement</h4>
+                <p className="text-sm text-gray-600">Water heater needs replacement</p>
+              </div>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={bigTicketItems.hotWaterTank}
+                  onChange={(e) => setBigTicketItems(prev => ({ ...prev, hotWaterTank: e.target.checked }))}
+                  className="w-5 h-5 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-900">Yes</span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
 
