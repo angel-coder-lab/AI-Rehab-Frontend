@@ -191,9 +191,49 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
             <p>No specific items identified. Try being more specific in your description.</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {estimate.items.map((item, index) => (
-              <div key={index} className="border border-secondary-200 rounded-lg p-4">
+          <div className="space-y-6">
+            {(() => {
+              // Group items by room type
+              const groupedItems = estimate.items.reduce((groups, item, index) => {
+                const roomType = item.roomType;
+                if (!groups[roomType]) {
+                  groups[roomType] = [];
+                }
+                groups[roomType].push({ ...item, originalIndex: index });
+                return groups;
+              }, {} as Record<string, Array<typeof estimate.items[0] & { originalIndex: number }>>);
+
+              // Sort room types for consistent display order
+              const roomOrder = [
+                'kitchen', 'living_room', 'dining_room', 
+                'bedroom_1', 'bedroom_2', 'bedroom_3',
+                'bathroom_1', 'bathroom_2', 'laundry_room',
+                'basement', 'attic', 'garage', 'exterior',
+                'hvac', 'electrical', 'plumbing', 'general'
+              ];
+
+              const sortedRoomTypes = Object.keys(groupedItems).sort((a, b) => {
+                const aIndex = roomOrder.indexOf(a);
+                const bIndex = roomOrder.indexOf(b);
+                if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
+                if (aIndex === -1) return 1;
+                if (bIndex === -1) return -1;
+                return aIndex - bIndex;
+              });
+
+              return sortedRoomTypes.map(roomType => (
+                <div key={roomType} className="space-y-3">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <h4 className="text-lg font-semibold text-secondary-800">
+                      {formatRoomType(roomType)}
+                    </h4>
+                    <div className="flex-1 h-px bg-secondary-200"></div>
+                    <span className="text-sm text-secondary-500 bg-secondary-100 px-3 py-1 rounded-full">
+                      {groupedItems[roomType].length} item{groupedItems[roomType].length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  {groupedItems[roomType].map((item) => (
+                    <div key={item.originalIndex} className="border border-secondary-200 rounded-lg p-4 ml-4">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex-1">
                     <h4 className="font-medium text-secondary-900">
@@ -236,8 +276,11 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
                     </div>
                   </div>
                 )}
-              </div>
-            ))}
+                    </div>
+                  ))}
+                </div>
+              ));
+            })()}
           </div>
         )}
       </div>
