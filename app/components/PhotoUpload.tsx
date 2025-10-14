@@ -5,7 +5,7 @@ import { API_ENDPOINTS } from '../config/api';
 
 interface PhotoUploadProps {
   onPhotosUploaded: (photos: File[]) => void;
-  onEstimateFromItems: (items: ParsedItem[], squareFootage: number | null, propertyDetails: any) => void;
+  onEstimateFromItems: (items: any[], squareFootage: number | null, propertyDetails: any) => void;
   loading: boolean;
 }
 
@@ -30,7 +30,8 @@ interface ParsedItem {
   condition: string;
   notes: string;
   confidence: number;
-  roomSqFt?: number;
+  quantity?: number;
+  unit?: string;
 }
 
 interface PhotoUploadState {
@@ -51,6 +52,63 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
     isAnalyzing: false,
     analysisError: null
   });
+
+  // Function to determine appropriate unit for each feature type
+  const getPreferredUnitsForFeature = (feature: string): string[] => {
+    const featureLower = feature.toLowerCase();
+    if (featureLower.includes('flooring') || featureLower.includes('paint')) {
+      return ['per sq ft', 'each'];
+    } else if (featureLower.includes('siding')) {
+      return ['per linear ft', 'per sq ft', 'each'];
+    } else if (featureLower.includes('roof') || featureLower.includes('roofing')) {
+      return ['per sq ft', 'each'];
+    } else if (featureLower.includes('trim') || featureLower.includes('baseboard') || featureLower.includes('gutter') || featureLower.includes('fencing')) {
+      return ['per linear ft', 'each'];
+    } else if (featureLower.includes('window')) {
+      return ['per window', 'each'];
+    } else if (featureLower.includes('door')) {
+      return ['per door', 'each'];
+    } else if (featureLower.includes('fixture') || featureLower.includes('lighting') || featureLower.includes('light')) {
+      return ['per fixture', 'each'];
+    } else if (featureLower.includes('water_heater') || featureLower.includes('hot_water') || featureLower.includes('tank')) {
+      return ['each', 'per fixture'];
+    } else if (featureLower.includes('pipe') || featureLower.includes('wiring') || featureLower.includes('ductwork')) {
+      return ['per linear ft', 'each'];
+    }
+    return ['each'];
+  };
+
+  // Get the primary unit for a feature (first in the preferred list)
+  const getPrimaryUnitForFeature = (feature: string): string => {
+    const units = getPreferredUnitsForFeature(feature);
+    return units[0];
+  };
+
+  // Get display label for unit
+  const getUnitDisplayLabel = (unit: string): string => {
+    switch (unit) {
+      case 'per sq ft': return 'Sq Ft';
+      case 'per linear ft': return 'Linear Ft';
+      case 'per window': return 'Windows';
+      case 'per door': return 'Doors';
+      case 'per fixture': return 'Fixtures';
+      case 'each': return 'Quantity';
+      default: return 'Quantity';
+    }
+  };
+
+  // Get placeholder text for unit input
+  const getUnitPlaceholder = (unit: string): string => {
+    switch (unit) {
+      case 'per sq ft': return 'e.g., 200';
+      case 'per linear ft': return 'e.g., 50';
+      case 'per window': return 'e.g., 3';
+      case 'per door': return 'e.g., 2';
+      case 'per fixture': return 'e.g., 5';
+      case 'each': return 'e.g., 1';
+      default: return 'e.g., 1';
+    }
+  };
   
   const [scenarios, setScenarios] = useState({ mold: false, fire_smoke: false, drainage: false, electrical_upgrade: false, finish_tier: 'standard' });
   const [laborIndex, setLaborIndex] = useState<number>(1.0);
@@ -181,9 +239,20 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
   const updateParsedItem = (index: number, field: keyof ParsedItem, value: string | number) => {
     setState(prev => ({
       ...prev,
-      parsedItems: prev.parsedItems.map((item, i) => 
-        i === index ? { ...item, [field]: value } : item
-      )
+      parsedItems: prev.parsedItems.map((item, i) => {
+        if (i === index) {
+          const updatedItem = { ...item, [field]: value };
+          
+          // If feature is being updated, automatically set the appropriate unit
+          if (field === 'feature' && typeof value === 'string') {
+            const primaryUnit = getPrimaryUnitForFeature(value);
+            updatedItem.unit = primaryUnit;
+          }
+          
+          return updatedItem;
+        }
+        return item;
+      })
     }));
   };
 
@@ -203,7 +272,8 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
         condition: '',
         notes: '',
         confidence: 0,
-        roomSqFt: undefined
+        quantity: undefined,
+        unit: 'each'
       }]
     }));
   };
@@ -224,13 +294,44 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return;
     }
     
+    // Convert parsed items to the format expected by the backend
+    const convertedItems = validItems.map(item => {
+      // Ensure we have proper room names - if empty, try to infer from feature or use general
+      let roomType = item.room || 'unknown';
+      if (roomType === 'unknown' || !roomType.trim()) {
+        // Try to infer room from feature type
+        const featureLower = (item.feature || '').toLowerCase();
+        if (featureLower.includes('kitchen') || featureLower.includes('cabinet') || featureLower.includes('appliance')) {
+          roomType = 'kitchen';
+        } else if (featureLower.includes('bathroom') || featureLower.includes('toilet') || featureLower.includes('shower') || featureLower.includes('tub')) {
+          roomType = 'bathroom_1';
+        } else if (featureLower.includes('bedroom') || featureLower.includes('bed')) {
+          roomType = 'bedroom_1';
+        } else if (featureLower.includes('window') || featureLower.includes('door') || featureLower.includes('siding') || featureLower.includes('roof')) {
+          roomType = 'exterior';
+        } else {
+          roomType = 'general';
+        }
+      }
+      
+      return {
+        roomType: roomType,
+        feature: item.feature || 'unknown',
+        condition: item.condition || 'unknown',
+        quantity: item.quantity || 1,
+        unit: item.unit || 'each',
+        notes: item.notes || '',
+        confidence: item.confidence || 0
+      };
+    });
+    
     // Pass scenarios, labor index, property details, and big ticket items to the parent
     const squareFootageValue = propertyDetails.squareFootage ? parseInt(propertyDetails.squareFootage) : null;
     const enhancedPropertyDetails = {
       ...propertyDetails,
       bigTicketItems
     };
-    onEstimateFromItems(validItems, squareFootageValue, enhancedPropertyDetails);
+    onEstimateFromItems(convertedItems, squareFootageValue, enhancedPropertyDetails);
   };
 
   return (
@@ -601,7 +702,7 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
                     Condition
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-24">
-                    Room Sq Ft
+                    Quantity / Unit
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-secondary-700 uppercase tracking-wider w-64">
                     Notes
@@ -648,14 +749,27 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
                       </select>
                     </td>
                     <td className="px-4 py-3">
-                      <input
-                        type="number"
-                        value={item.roomSqFt || ''}
-                        onChange={(e) => updateParsedItem(index, 'roomSqFt', parseInt(e.target.value) || 0)}
-                        className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
-                        placeholder="e.g., 200"
-                        min="1"
-                      />
+                      <div className="space-y-2">
+                        <input
+                          type="number"
+                          value={item.quantity || ''}
+                          onChange={(e) => updateParsedItem(index, 'quantity', parseInt(e.target.value) || 0)}
+                          className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                          placeholder={getUnitPlaceholder(item.unit || 'each')}
+                          min="1"
+                        />
+                        <select
+                          value={item.unit || 'each'}
+                          onChange={(e) => updateParsedItem(index, 'unit', e.target.value)}
+                          className="w-full text-sm border border-secondary-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                        >
+                          {getPreferredUnitsForFeature(item.feature).map(unit => (
+                            <option key={unit} value={unit}>
+                              {getUnitDisplayLabel(unit)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <textarea

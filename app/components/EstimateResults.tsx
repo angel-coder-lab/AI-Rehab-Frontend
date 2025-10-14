@@ -75,6 +75,20 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
     );
   }
 
+  // Safety check for estimate items
+  if (!estimate.items || !Array.isArray(estimate.items)) {
+    return (
+      <div className="card">
+        <h2 className="text-2xl font-semibold text-secondary-900 mb-6">
+          Estimate Results
+        </h2>
+        <div className="text-center py-8">
+          <p className="text-red-500">Invalid estimate data format</p>
+        </div>
+      </div>
+    );
+  }
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -85,6 +99,7 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
   };
 
   const formatRoomType = (roomType: string) => {
+    if (!roomType) return 'Unknown Room';
     return roomType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
@@ -115,6 +130,7 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
   };
 
   const formatFeature = (feature: string) => {
+    if (!feature) return 'Unknown Feature';
     return feature.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
@@ -240,11 +256,11 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
                       {formatRoomType(item.roomType)} - {formatFeature(item.feature)}
                     </h4>
                     <div className="flex items-center space-x-2 mt-1">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionColor(item.condition)}`}>
-                        {item.condition}
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getConditionColor(item.condition || 'unknown')}`}>
+                        {item.condition || 'Unknown'}
                       </span>
                       <span className="text-sm font-medium text-secondary-600 bg-secondary-100 px-2 py-1 rounded">
-                        Qty: {item.quantity} {item.unit}
+                        Qty: {item.quantity || 1} {item.unit || 'each'}
                       </span>
                     </div>
                   </div>
