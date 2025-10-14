@@ -29,17 +29,10 @@ export interface SpecialFlag {
   confidence: number;
 }
 
-export interface FollowUpQuestion {
-  question: string;
-  room: string;
-  importance: string;
-  reason: string;
-}
 
 export interface EstimateResponse {
   items: EstimateItem[];
   specialFlags: SpecialFlag[];
-  followUpQuestions: FollowUpQuestion[];
   totals: {
     low: number;
     mostLikely?: number;
@@ -112,8 +105,7 @@ export default function Home() {
           photos: currentProject?.photos || [],
           parsedItems: currentProject?.parsedItems || [],
           estimate,
-          specialFlags: estimate.specialFlags || [],
-          followUpQuestions: estimate.followUpQuestions || []
+          specialFlags: estimate.specialFlags || []
         }),
       });
 

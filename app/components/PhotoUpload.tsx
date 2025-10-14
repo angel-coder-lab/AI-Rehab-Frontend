@@ -17,12 +17,6 @@ interface SpecialFlag {
   confidence: number;
 }
 
-interface FollowUpQuestion {
-  question: string;
-  room: string;
-  importance: string;
-  reason: string;
-}
 
 interface ParsedItem {
   room: string;
@@ -38,7 +32,6 @@ interface PhotoUploadState {
   photos: File[];
   parsedItems: ParsedItem[];
   specialFlags: SpecialFlag[];
-  followUpQuestions: FollowUpQuestion[];
   isAnalyzing: boolean;
   analysisError: string | null;
 }
@@ -48,7 +41,6 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
     photos: [],
     parsedItems: [],
     specialFlags: [],
-    followUpQuestions: [],
     isAnalyzing: false,
     analysisError: null
   });
@@ -223,7 +215,6 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
         ...prev,
         parsedItems: data.items || [],
         specialFlags: data.specialFlags || [],
-        followUpQuestions: data.followUpQuestions || [],
         isAnalyzing: false
       }));
     } catch (error) {
@@ -880,42 +871,6 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
         </div>
       )}
 
-      {/* Follow-up Questions Section */}
-      {state.followUpQuestions.length > 0 && (
-        <div className="mb-6">
-          <h3 className="text-lg font-medium text-secondary-700 mb-4">
-            Follow-up Questions ({state.followUpQuestions.length})
-          </h3>
-          <div className="space-y-3">
-            {state.followUpQuestions.map((question, index) => (
-              <div key={index} className="border border-blue-200 rounded-lg p-4 bg-blue-50">
-                <div className="flex justify-between items-start mb-2">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-blue-900 mb-1">
-                      {question.question}
-                    </h4>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-blue-600">
-                        {question.room.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                      </span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        question.importance === 'high' ? 'bg-red-200 text-red-800' :
-                        question.importance === 'medium' ? 'bg-yellow-200 text-yellow-800' :
-                        'bg-green-200 text-green-800'
-                      }`}>
-                        {question.importance} priority
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-sm text-blue-700">
-                  <strong>Why this matters:</strong> {question.reason}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

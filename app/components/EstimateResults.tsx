@@ -339,38 +339,6 @@ export default function EstimateResults({ estimate, loading }: EstimateResultsPr
         </div>
       )}
 
-      {/* Follow-up Questions Section */}
-      {estimate.followUpQuestions && estimate.followUpQuestions.length > 0 && (
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold text-secondary-900 mb-4">
-            Follow-up Questions ({estimate.followUpQuestions.length})
-          </h3>
-          <div className="space-y-3">
-            {estimate.followUpQuestions.map((question, index) => (
-              <div key={index} className="border border-blue-200 rounded-lg p-4 bg-blue-50">
-                <div className="flex justify-between items-start mb-2">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-blue-900 mb-1">
-                      {question.question}
-                    </h4>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm text-blue-600">
-                        {formatRoomType(question.room)}
-                      </span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getImportanceColor(question.importance)}`}>
-                        {question.importance} priority
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-sm text-blue-700">
-                  <strong>Why this matters:</strong> {question.reason}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Footer Note */}
       <div className="mt-6 p-4 bg-secondary-50 rounded-lg">
