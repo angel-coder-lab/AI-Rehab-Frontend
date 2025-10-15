@@ -64,6 +64,8 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return ['per fixture', 'each'];
     } else if (featureLower.includes('water_heater') || featureLower.includes('hot_water') || featureLower.includes('tank')) {
       return ['each', 'per fixture'];
+    } else if (featureLower.includes('cabinet') || featureLower.includes('cabinets')) {
+      return ['per linear ft', 'each'];
     } else if (featureLower.includes('pipe') || featureLower.includes('wiring') || featureLower.includes('ductwork')) {
       return ['per linear ft', 'each'];
     }
