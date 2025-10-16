@@ -48,11 +48,54 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
   // Function to determine appropriate unit for each feature type
   const getPreferredUnitsForFeature = (feature: string): string[] => {
     const featureLower = feature.toLowerCase();
-    if (featureLower.includes('flooring') || featureLower.includes('paint')) {
+    
+    // Kitchen items
+    if (featureLower.includes('cabinet') || featureLower.includes('cabinets')) {
+      return ['per kitchen', 'per linear ft', 'each'];
+    } else if (featureLower.includes('kitchen') && featureLower.includes('flooring')) {
       return ['per sq ft', 'each'];
+    } else if (featureLower.includes('backsplash')) {
+      return ['per sq ft', 'each'];
+    }
+    
+    // Flooring items
+    else if (featureLower.includes('living room') && featureLower.includes('flooring')) {
+      return ['per sq ft', 'each'];
+    } else if (featureLower.includes('bedroom') && featureLower.includes('flooring')) {
+      return ['per sq ft', 'each'];
+    } else if (featureLower.includes('bathroom') && featureLower.includes('flooring')) {
+      return ['per sq ft', 'each'];
+    } else if (featureLower.includes('flooring') || featureLower.includes('paint')) {
+      return ['per sq ft', 'each'];
+    }
+    
+    // Bathroom items
+    else if (featureLower.includes('bathroom') && (featureLower.includes('fixture') || featureLower.includes('toilet') || featureLower.includes('vanity') || featureLower.includes('tub') || featureLower.includes('shower'))) {
+      return ['each', 'per fixture'];
+    }
+    
+    // Exterior items
+    else if (featureLower.includes('exterior') && featureLower.includes('siding')) {
+      return ['per sq ft', 'per linear ft', 'each'];
     } else if (featureLower.includes('siding')) {
-      return ['per linear ft', 'per sq ft', 'each'];
-    } else if (featureLower.includes('roof') || featureLower.includes('roofing')) {
+      return ['per sq ft', 'per linear ft', 'each'];
+    }
+    
+    // HVAC and systems
+    else if (featureLower.includes('hvac') || featureLower.includes('heating') || featureLower.includes('cooling') || featureLower.includes('furnace') || featureLower.includes('air conditioning')) {
+      return ['per system', 'each'];
+    } else if (featureLower.includes('electrical') || featureLower.includes('panel') || featureLower.includes('rewire')) {
+      return ['per house', 'each'];
+    } else if (featureLower.includes('plumbing') && (featureLower.includes('repair') || featureLower.includes('repair') || featureLower.includes('pipe'))) {
+      return ['per house', 'per linear ft', 'each'];
+    } else if (featureLower.includes('water_heater') || featureLower.includes('hot_water') || featureLower.includes('tank') || featureLower.includes('hwt')) {
+      return ['each', 'per fixture'];
+    } else if (featureLower.includes('sump') && featureLower.includes('pump')) {
+      return ['each', 'per fixture'];
+    }
+    
+    // Other items
+    else if (featureLower.includes('roof') || featureLower.includes('roofing')) {
       return ['per sq ft', 'each'];
     } else if (featureLower.includes('trim') || featureLower.includes('baseboard') || featureLower.includes('gutter') || featureLower.includes('fencing')) {
       return ['per linear ft', 'each'];
@@ -62,10 +105,6 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       return ['per door', 'each'];
     } else if (featureLower.includes('fixture') || featureLower.includes('lighting') || featureLower.includes('light')) {
       return ['per fixture', 'each'];
-    } else if (featureLower.includes('water_heater') || featureLower.includes('hot_water') || featureLower.includes('tank')) {
-      return ['each', 'per fixture'];
-    } else if (featureLower.includes('cabinet') || featureLower.includes('cabinets')) {
-      return ['per linear ft', 'each'];
     } else if (featureLower.includes('pipe') || featureLower.includes('wiring') || featureLower.includes('ductwork')) {
       return ['per linear ft', 'each'];
     }
@@ -86,6 +125,9 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
       case 'per window': return 'Windows';
       case 'per door': return 'Doors';
       case 'per fixture': return 'Fixtures';
+      case 'per kitchen': return 'Per Kitchen';
+      case 'per system': return 'Per System';
+      case 'per house': return 'Per House';
       case 'each': return 'Quantity';
       default: return 'Quantity';
     }
@@ -95,13 +137,65 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
   const getUnitPlaceholder = (unit: string): string => {
     switch (unit) {
       case 'per sq ft': return 'e.g., 200';
-      case 'per linear ft': return 'e.g., 50';
+      case 'per linear ft': return 'e.g., 10-12';
       case 'per window': return 'e.g., 3';
       case 'per door': return 'e.g., 2';
-      case 'per fixture': return 'e.g., 5';
+      case 'per fixture': return 'e.g., 3';
+      case 'per kitchen': return 'e.g., 1';
+      case 'per system': return 'e.g., 1';
+      case 'per house': return 'e.g., 1';
       case 'each': return 'e.g., 1';
       default: return 'e.g., 1';
     }
+  };
+
+  // Get suggested default quantity based on feature and room
+  const getSuggestedQuantity = (feature: string, room: string, unit: string): number | null => {
+    const featureLower = feature.toLowerCase();
+    const roomLower = room.toLowerCase();
+    
+    // Kitchen items
+    if (featureLower.includes('cabinet') && unit === 'per kitchen') {
+      return 1;
+    } else if (featureLower.includes('kitchen') && featureLower.includes('flooring') && unit === 'per sq ft') {
+      return 200;
+    } else if (featureLower.includes('backsplash') && unit === 'per sq ft') {
+      return 30;
+    }
+    
+    // Flooring items
+    else if (roomLower.includes('living room') && featureLower.includes('flooring') && unit === 'per sq ft') {
+      return 200;
+    } else if (roomLower.includes('bedroom') && featureLower.includes('flooring') && unit === 'per sq ft') {
+      return 100;
+    } else if (roomLower.includes('bathroom') && featureLower.includes('flooring') && unit === 'per sq ft') {
+      return 100;
+    }
+    
+    // Bathroom fixtures
+    else if (roomLower.includes('bathroom') && (featureLower.includes('fixture') || featureLower.includes('toilet') || featureLower.includes('vanity') || featureLower.includes('tub') || featureLower.includes('shower')) && unit === 'each') {
+      return 3;
+    }
+    
+    // Exterior items
+    else if (featureLower.includes('exterior') && featureLower.includes('siding') && unit === 'per sq ft') {
+      return 700;
+    }
+    
+    // HVAC and systems
+    else if ((featureLower.includes('hvac') || featureLower.includes('heating') || featureLower.includes('cooling')) && unit === 'per system') {
+      return 1;
+    } else if ((featureLower.includes('electrical') || featureLower.includes('panel') || featureLower.includes('rewire')) && unit === 'per house') {
+      return 1;
+    } else if (featureLower.includes('plumbing') && unit === 'per house') {
+      return 1;
+    } else if ((featureLower.includes('water_heater') || featureLower.includes('hot_water') || featureLower.includes('tank') || featureLower.includes('hwt')) && unit === 'each') {
+      return 1;
+    } else if (featureLower.includes('sump') && featureLower.includes('pump') && unit === 'each') {
+      return 1;
+    }
+    
+    return null;
   };
   
   const [scenarios, setScenarios] = useState({ mold: false, fire_smoke: false, drainage: false, electrical_upgrade: false, finish_tier: 'standard' });
@@ -240,6 +334,26 @@ export default function PhotoUpload({ onPhotosUploaded, onEstimateFromItems, loa
           if (field === 'feature' && typeof value === 'string') {
             const primaryUnit = getPrimaryUnitForFeature(value);
             updatedItem.unit = primaryUnit;
+            
+            // Also suggest a default quantity if available
+            const suggestedQty = getSuggestedQuantity(value, item.room || '', primaryUnit);
+            if (suggestedQty !== null && !item.quantity) {
+              updatedItem.quantity = suggestedQty;
+            }
+          }
+          
+          // If room or unit is being updated, try to suggest quantity
+          if ((field === 'room' || field === 'unit') && typeof value === 'string') {
+            const feature = field === 'room' ? item.feature : item.feature;
+            const room = field === 'room' ? value : item.room;
+            const unit = field === 'unit' ? value : item.unit;
+            
+            if (feature && room && unit) {
+              const suggestedQty = getSuggestedQuantity(feature, room, unit);
+              if (suggestedQty !== null && !item.quantity) {
+                updatedItem.quantity = suggestedQty;
+              }
+            }
           }
           
           return updatedItem;
